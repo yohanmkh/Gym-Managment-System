@@ -1,0 +1,21 @@
+# Build artifacts
+**/bin/
+**/obj/
+
+# User-specific files
+*.user
+*.suo
+*.swp
+*.DS_Store
+
+# Runtime app data
+**/data/
+*.db
+*.db-shm
+*.db-wal
+*.bak
+*.log
+
+# IDE
+.vscode/
+.idea/

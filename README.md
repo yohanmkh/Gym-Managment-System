@@ -1,40 +1,102 @@
-# GymManagmentSystemApp
+# GymAppManager
 
-This project was developed in WPF. Mainly, It suits for an Admin Panel Settings especially Gym based systems.
+Offline-first desktop gym management system built with `.NET 8`, `WPF`, and `SQLite`.
 
-Used Technologies: C# / WPF
-Libraries: GunaUI2, Material Design
+## What is implemented
 
-Dashboard Page, here you can see about company's revenue, profits, and packages quantity
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/30791891-1201-44a3-994a-45be30f6b343)
+This repository now contains a full layered solution with:
 
-Packages Page consists of CRUD windows. Moreover, the search is also working correctly.
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/bd29a18b-3df6-49de-81b1-666873c98dd3)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/d8d02540-8b90-4ea3-9d92-d74ebde6d6c9)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/4b5d72ab-ef29-4d1c-a7df-c24c484cf52e)
+- `GymAppManager.Desktop` (WPF + MVVM shell)
+- `GymAppManager.Application` (contracts, DTOs, validators)
+- `GymAppManager.Domain` (entities, enums, permissions)
+- `GymAppManager.Infrastructure` (SQLite migrations/seeding, services, logging, backup/restore)
+- `GymAppManager.Hardware.Abstractions` (RFID/turnstile interfaces + simulator/no-op implementations)
+- Unit and integration tests
 
-Clients Page, this page has also CRUD widnows.
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/4b5a4a15-9047-4b83-897b-2eed94c512bf)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/957b8336-8aaa-432f-9124-6fd22c75ec48)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/32bf830e-0d38-4e4a-bb46-3447dc3545c1)
+MVP flows implemented end-to-end:
 
+- Authentication and sessions
+- RBAC guard logic
+- User management (create/update/password/status)
+- Member management
+- Subscription types + subscription sales with payment + cash journal transaction
+- Products, stock-in, sales with stock decrement + payment + cash journal transaction
+- Expense capture with cash journal output entry
+- Dashboard KPI aggregation
+- Backup/restore with schema compatibility check
+- FR/AR localization service with runtime switching
 
-Instructors Page, you can choose intructors by its package and search which teacher is needed. CRUD windows is also working as needed. 
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/0b274ff5-78f1-488c-8809-f11b8a5a9b45)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/86f6fbd6-879d-4554-9151-66fe38ad65a5)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/ec5a5ad3-6b6e-42ff-ab2e-f70ddec560c3)
+## Tech stack
 
-Membership Page, here, you can see and search who are the members of our gym-club and you can search by status, then.
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/01f3f7ac-fa4b-44ad-836f-893be9477826)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/743aafbc-9c64-458d-81cd-66cccec09745)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/a9da882f-bf77-4b6a-8472-dbd4ab1101a9)
+- `.NET 8` (main app/library projects)
+- `WPF` + `CommunityToolkit.Mvvm`
+- `SQLite` via `Microsoft.Data.Sqlite`
+- `Dapper`
+- `FluentValidation`
+- `Serilog`
 
-Payment Page, you can see who paid for a monthly or yearly memberships.
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/01d8f6e6-f74f-48ec-ab2b-709f935678ba)
+## Solution structure
 
-FAQ Page, it is the page wher you can find all frequently asked questions.
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/14191b22-833e-471b-b826-ab84efa9b925)
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/4c8b5e05-3ba1-443f-b9f6-5af167b74bb0)
+```text
+GymAppManager.sln
+src/
+  GymAppManager.Desktop/
+  GymAppManager.Application/
+  GymAppManager.Domain/
+  GymAppManager.Infrastructure/
+  GymAppManager.Hardware.Abstractions/
+tests/
+  GymAppManager.Tests.Unit/
+  GymAppManager.Tests.Integration/
+```
 
-About Page, you can all needed information about our company.
-![image](https://github.com/abdulazizorazbaev/Gym-Managment-System/assets/124333244/95a8b7a0-2893-477f-a430-8e02cd6ffdf2)
+## Prerequisites
+
+- .NET SDK 8+
+- Windows 10/11 to run the WPF desktop app
+
+Note: tests target `.NET 10` in this repo so they run in this environment, while production app targets `.NET 8`.
+
+## Run the desktop app
+
+From repository root:
+
+```bash
+dotnet restore
+dotnet build GymAppManager.sln
+dotnet run --project src/GymAppManager.Desktop/GymAppManager.Desktop.csproj
+```
+
+## Default credentials
+
+Seeded on first launch:
+
+- Username: `admin`
+- Password: `admin12345`
+
+## Database and logs
+
+By default, runtime data is created under:
+
+- `src/GymAppManager.Desktop/bin/<configuration>/net8.0-windows/data/`
+
+Inside that folder:
+
+- `gymappmanager.db`
+- `gymappmanager-*.log`
+
+Storage defaults are configurable through `src/GymAppManager.Desktop/appsettings.json`.
+
+## Tests
+
+```bash
+dotnet test GymAppManager.sln
+```
+
+## Notes on RFID
+
+RFID/turnstile hardware is intentionally deferred for MVP runtime integration.
+
+- Abstractions exist: `IRfidReader`, `ITurnstileController`
+- Simulator/no-op implementations are included
+- Access control service is already in place and can be connected to real devices in a later phase

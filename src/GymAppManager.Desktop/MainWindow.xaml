@@ -1,0 +1,303 @@
+<Window x:Class="GymAppManager.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="clr-namespace:GymAppManager.Desktop.Converters"
+        mc:Ignorable="d"
+        Title="{Binding AppTitle}"
+        Height="900"
+        Width="1300"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
+    </Window.Resources>
+
+    <DockPanel Margin="12">
+        <Border DockPanel.Dock="Top" Padding="8" BorderThickness="1" BorderBrush="#E0E0E0" CornerRadius="6" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="{Binding CurrentUserDisplay}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <Button Grid.Column="1" Content="FR" Width="42" Margin="8,0,0,0" Command="{Binding SetFrenchCommand}" />
+                <Button Grid.Column="2" Content="AR" Width="42" Margin="8,0,0,0" Command="{Binding SetArabicCommand}" />
+                <Button Grid.Column="3" Content="Refresh" Width="90" Margin="8,0,0,0" Command="{Binding LoadDataCommand}" />
+                <Button Grid.Column="4" Content="Logout" Width="90" Margin="8,0,0,0" Command="{Binding LogoutCommand}" />
+            </Grid>
+        </Border>
+
+        <Border Visibility="{Binding IsAuthenticated, Converter={StaticResource InverseBoolToVisibility}}"
+                Padding="20"
+                BorderThickness="1"
+                BorderBrush="#E0E0E0"
+                CornerRadius="8"
+                Width="420"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="{Binding LoginTitleText}" FontSize="26" FontWeight="Bold" Margin="0,0,0,18" />
+
+                <TextBlock Text="{Binding UsernameText}" Margin="0,0,0,4" />
+                <TextBox Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}" Height="34" Margin="0,0,0,12" />
+
+                <TextBlock Text="{Binding PasswordText}" Margin="0,0,0,4" />
+                <TextBox Text="{Binding LoginPassword, UpdateSourceTrigger=PropertyChanged}" Height="34" Margin="0,0,0,12" />
+
+                <Button Content="{Binding LoginButtonText}" Height="38" Command="{Binding LoginCommand}" />
+                <TextBlock Text="{Binding LoginError}" Foreground="#C62828" Margin="0,10,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <TabControl Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVisibility}}">
+            <TabItem Header="Dashboard">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+                        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="0,0,8,8" CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Text="Active" FontWeight="Bold" />
+                                <TextBlock Text="{Binding ActiveMembers}" FontSize="20" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="0,0,8,8" CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Text="Expiring Soon" FontWeight="Bold" />
+                                <TextBlock Text="{Binding ExpiringSoonMembers}" FontSize="20" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="0,0,8,8" CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Text="Expired" FontWeight="Bold" />
+                                <TextBlock Text="{Binding ExpiredMembers}" FontSize="20" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="0,0,8,8" CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Text="Today Revenue" FontWeight="Bold" />
+                                <TextBlock Text="{Binding TodayRevenue, StringFormat=F2}" FontSize="20" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="0,0,8,8" CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Text="Month Expenses" FontWeight="Bold" />
+                                <TextBlock Text="{Binding CurrentMonthExpenses, StringFormat=F2}" FontSize="20" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Low Stock: " FontWeight="Bold" />
+                        <TextBlock Text="{Binding LowStockSummary}" />
+                        <Button Content="Refresh Dashboard" Margin="16,0,0,0" Command="{Binding RefreshDashboardCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Foreground="#616161" VerticalAlignment="Top" />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Users" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibility}}">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding Users}" IsReadOnly="True" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
+                            <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*" />
+                            <DataGridTextColumn Header="Display" Binding="{Binding DisplayName}" Width="*" />
+                            <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="120" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="12,0,0,0" CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock Text="Create User" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+                            <TextBlock Text="Username" />
+                            <TextBox Text="{Binding NewUserUsername}" Margin="0,4,0,10" />
+                            <TextBlock Text="Display Name" />
+                            <TextBox Text="{Binding NewUserDisplayName}" Margin="0,4,0,10" />
+                            <TextBlock Text="Password" />
+                            <TextBox Text="{Binding NewUserPassword}" Margin="0,4,0,10" />
+                            <TextBlock Text="Role" />
+                            <ComboBox ItemsSource="{Binding UserRoles}" SelectedItem="{Binding NewUserRole}" Margin="0,4,0,12" />
+                            <Button Content="Create User" Command="{Binding CreateUserCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Members">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding Members}" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectedItem="{Binding SelectedMember}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Number" Binding="{Binding MemberNumber}" Width="120" />
+                            <DataGridTextColumn Header="First" Binding="{Binding FirstName}" Width="*" />
+                            <DataGridTextColumn Header="Last" Binding="{Binding LastName}" Width="*" />
+                            <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="140" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding CurrentSubscriptionStatus}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" Margin="12,0,0,0" CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock Text="Add Member" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+                            <TextBlock Text="Member Number" />
+                            <TextBox Text="{Binding MemberNumber}" Margin="0,4,0,10" />
+                            <TextBlock Text="First Name" />
+                            <TextBox Text="{Binding MemberFirstName}" Margin="0,4,0,10" />
+                            <TextBlock Text="Last Name" />
+                            <TextBox Text="{Binding MemberLastName}" Margin="0,4,0,10" />
+                            <TextBlock Text="Phone" />
+                            <TextBox Text="{Binding MemberPhone}" Margin="0,4,0,10" />
+                            <TextBlock Text="Email" />
+                            <TextBox Text="{Binding MemberEmail}" Margin="0,4,0,12" />
+                            <Button Content="Save Member" Command="{Binding SaveMemberCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Subscriptions">
+                <StackPanel Margin="12" MaxWidth="640">
+                    <TextBlock Text="Create Subscription" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
+                    <TextBlock Text="Member" />
+                    <ComboBox ItemsSource="{Binding Members}" SelectedItem="{Binding SelectedMember}" DisplayMemberPath="MemberNumber" Margin="0,4,0,10" />
+                    <TextBlock Text="Subscription Type" />
+                    <ComboBox ItemsSource="{Binding SubscriptionTypes}" SelectedItem="{Binding SelectedSubscriptionType}" DisplayMemberPath="Name" Margin="0,4,0,10" />
+                    <TextBlock Text="Override Price (optional)" />
+                    <TextBox Text="{Binding SubscriptionOverridePrice}" Margin="0,4,0,12" />
+                    <Button Content="Create Subscription" Command="{Binding CreateSubscriptionCommand}" Width="180" />
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Products &amp; Stock">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding Products}" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectedItem="{Binding SelectedStockProduct}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="*" />
+                            <DataGridTextColumn Header="Stock" Binding="{Binding Quantity}" Width="90" />
+                            <DataGridTextColumn Header="Alert" Binding="{Binding AlertThreshold}" Width="90" />
+                            <DataGridTextColumn Header="Sale" Binding="{Binding SalePrice}" Width="100" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <ScrollViewer Grid.Column="1" Margin="12,0,0,0">
+                        <StackPanel>
+                            <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="10" CornerRadius="6" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Add Product" FontWeight="Bold" FontSize="15" Margin="0,0,0,10" />
+                                    <TextBlock Text="Name" />
+                                    <TextBox Text="{Binding ProductName}" Margin="0,4,0,8" />
+                                    <TextBlock Text="Category" />
+                                    <ComboBox ItemsSource="{Binding ProductCategories}" SelectedItem="{Binding SelectedProductCategory}" DisplayMemberPath="Name" Margin="0,4,0,8" />
+                                    <TextBlock Text="Purchase Price" />
+                                    <TextBox Text="{Binding ProductPurchasePrice}" Margin="0,4,0,8" />
+                                    <TextBlock Text="Sale Price" />
+                                    <TextBox Text="{Binding ProductSalePrice}" Margin="0,4,0,8" />
+                                    <TextBlock Text="Alert Threshold" />
+                                    <TextBox Text="{Binding ProductAlertThreshold}" Margin="0,4,0,10" />
+                                    <Button Content="Save Product" Command="{Binding SaveProductCommand}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="10" CornerRadius="6">
+                                <StackPanel>
+                                    <TextBlock Text="Stock In" FontWeight="Bold" FontSize="15" Margin="0,0,0,10" />
+                                    <TextBlock Text="Product" />
+                                    <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedStockProduct}" DisplayMemberPath="Name" Margin="0,4,0,8" />
+                                    <TextBlock Text="Quantity" />
+                                    <TextBox Text="{Binding StockInQuantity}" Margin="0,4,0,10" />
+                                    <Button Content="Apply Stock In" Command="{Binding StockInCommand}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Sales">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1" Padding="12" CornerRadius="6" Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="Create Sale" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
+                            <TextBlock Text="Product" />
+                            <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedSaleProduct}" DisplayMemberPath="Name" Margin="0,4,0,8" />
+                            <TextBlock Text="Quantity" />
+                            <TextBox Text="{Binding SaleQuantity}" Margin="0,4,0,10" />
+                            <Button Content="Record Sale" Command="{Binding CreateSaleCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid Grid.Column="1" ItemsSource="{Binding Sales}" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80" />
+                            <DataGridTextColumn Header="Total" Binding="{Binding TotalAmount}" Width="120" />
+                            <DataGridTextColumn Header="Employee" Binding="{Binding EmployeeId}" Width="120" />
+                            <DataGridTextColumn Header="Created" Binding="{Binding CreatedAt}" Width="220" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Expenses">
+                <StackPanel Margin="12" MaxWidth="640">
+                    <TextBlock Text="Record Expense" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
+                    <TextBlock Text="Category" />
+                    <ComboBox ItemsSource="{Binding ExpenseCategories}" SelectedItem="{Binding SelectedExpenseCategory}" DisplayMemberPath="Name" Margin="0,4,0,8" />
+                    <TextBlock Text="Amount" />
+                    <TextBox Text="{Binding ExpenseAmount}" Margin="0,4,0,8" />
+                    <TextBlock Text="Description" />
+                    <TextBox Text="{Binding ExpenseDescription}" Margin="0,4,0,12" />
+                    <Button Content="Save Expense" Command="{Binding CreateExpenseCommand}" Width="160" />
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="System">
+                <StackPanel Margin="12" MaxWidth="780">
+                    <TextBlock Text="Backup &amp; Restore" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
+
+                    <TextBlock Text="Backup Directory" />
+                    <TextBox Text="{Binding BackupDirectory}" Margin="0,4,0,8" />
+                    <Button Content="Create Backup" Command="{Binding BackupCommand}" Width="160" Margin="0,0,0,14" />
+
+                    <TextBlock Text="Restore File Path" />
+                    <TextBox Text="{Binding RestoreFilePath}" Margin="0,4,0,8" />
+                    <Button Content="Restore Backup" Command="{Binding RestoreCommand}" Width="160" />
+
+                    <TextBlock Text="{Binding StatusMessage}" Margin="0,14,0,0" Foreground="#616161" />
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
